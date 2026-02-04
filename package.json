@@ -2,7 +2,7 @@
   "name": "plaintext-bracket-linter",
   "displayName": "Plain Text Bracket Linter",
   "description": "Reports unclosed and mismatched brackets in .txt files via the Problems panel.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "Balin-P",
   "repository": {
 		"type": "git",
@@ -19,12 +19,18 @@
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "commands": [
+      {
+        "command": "plaintext-bracket-linter.scanWorkspace",
+        "title": "Plain Text Bracket Linter: Scan Workspace"
+      }
+    ],
     "configuration": {
       "title": "Plain Text Bracket Linter",
       "properties": {
         "plaintextBracketLinter.pairs": {
           "type": "array",
-          "default": ["()", "[]", "{}", "<>"],
+          "default": ["()", "[]", "{}"],
           "description": "Bracket pairs to check. Each item must be two characters: opening then closing."
         },
         "plaintextBracketLinter.severity": {

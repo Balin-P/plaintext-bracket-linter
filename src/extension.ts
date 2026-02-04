@@ -14,6 +14,10 @@ export function activate(context: vscode.ExtensionContext) {
     if (doc.languageId !== 'plaintext') {
       return;
     }
+    // Skip .git files and non-.txt files
+    if (doc.fileName.endsWith('.git')) {
+      return;
+    }
     const diagnostics = computeDiagnostics(doc);
     collection.set(doc.uri, diagnostics);
   };
@@ -30,6 +34,50 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.workspace.onDidSaveTextDocument(updateForDoc),
     vscode.workspace.onDidCloseTextDocument((doc: vscode.TextDocument) => collection.delete(doc.uri))
   );
+
+  // Register command to scan entire workspace
+  context.subscriptions.push(
+    vscode.commands.registerCommand('plaintext-bracket-linter.scanWorkspace', async () => {
+      await scanWorkspace(collection);
+    })
+  );
+}
+
+async function scanWorkspace(collection: vscode.DiagnosticCollection): Promise<void> {
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || folders.length === 0) {
+    vscode.window.showWarningMessage('No workspace folder open.');
+    return;
+  }
+
+  vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: 'Scanning workspace for bracket issues...' },
+    async (progress) => {
+      const allDiagnostics: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
+
+      for (const folder of folders) {
+        const pattern = new vscode.RelativePattern(folder, '**/*.txt');
+        const files = await vscode.workspace.findFiles(pattern);
+
+        for (const file of files) {
+          try {
+            const doc = await vscode.workspace.openTextDocument(file);
+            const diagnostics = computeDiagnostics(doc);
+            allDiagnostics.push([doc.uri, diagnostics]);
+          } catch (e) {
+            // Silently ignore errors for individual files
+          }
+        }
+      }
+
+      // Set all diagnostics at once to avoid clearing
+      for (const [uri, diagnostics] of allDiagnostics) {
+        collection.set(uri, diagnostics);
+      }
+    }
+  );
+
+  vscode.window.showInformationMessage('Workspace scan complete.');
 }
 
 function computeDiagnostics(doc: vscode.TextDocument): vscode.Diagnostic[] {
