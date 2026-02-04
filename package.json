@@ -1,0 +1,46 @@
+{
+  "name": "plaintext-bracket-linter",
+  "displayName": "Plain Text Bracket Linter",
+  "description": "Reports unclosed and mismatched brackets in .txt files via the Problems panel.",
+  "version": "0.0.1",
+  "publisher": "your-name",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "activationEvents": [
+    "onLanguage:plaintext"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Plain Text Bracket Linter",
+      "properties": {
+        "plaintextBracketLinter.pairs": {
+          "type": "array",
+          "default": ["()", "[]", "{}", "<>"],
+          "description": "Bracket pairs to check. Each item must be two characters: opening then closing."
+        },
+        "plaintextBracketLinter.severity": {
+          "type": "string",
+          "enum": ["error", "warning", "information"],
+          "default": "error",
+          "description": "Diagnostic severity for bracket issues."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.3.3",
+    "vsce": "^2.15.0"
+  }
+}
