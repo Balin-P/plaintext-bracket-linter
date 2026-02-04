@@ -3,7 +3,11 @@
   "displayName": "Plain Text Bracket Linter",
   "description": "Reports unclosed and mismatched brackets in .txt files via the Problems panel.",
   "version": "0.0.1",
-  "publisher": "your-name",
+  "publisher": "Balin-P",
+  "repository": {
+		"type": "git",
+		"url": "https://github.com/Balin-P/plaintext-bracket-linter"
+	},
   "engines": {
     "vscode": "^1.80.0"
   },
